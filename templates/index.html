@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Generator with History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Flask + SQLite</p>
+                <h1>Quote Generator with History</h1>
+                <p class="subtitle">Random quotes fetched from the backend API and persisted locally.</p>
+            </div>
+            <form method="post" action="{{ url_for('fetch_new_quote') }}" class="fetch-form">
+                <button type="submit" class="btn-primary">Get New Quote</button>
+            </form>
+        </header>
+
+        {% if error_message %}
+        <div class="alert alert-error" role="alert">
+            <strong>Notice:</strong> {{ error_message }}
+        </div>
+        {% endif %}
+
+        {% if info_message %}
+        <div class="alert alert-info" role="status">
+            {{ info_message }}
+        </div>
+        {% endif %}
+
+        <section class="quote-spotlight" aria-label="Current Quote">
+            {% if current_quote %}
+            <blockquote class="quote-text">
+                &ldquo;{{ current_quote.text }}&rdquo;
+            </blockquote>
+            <div class="quote-meta">
+                <span class="quote-author">&mdash; {{ current_quote.author }}</span>
+                <span class="quote-time">Fetched {{ current_quote.fetched_at }}</span>
+            </div>
+            {% else %}
+            <p class="empty-quote">No quote available yet. Click <strong>Get New Quote</strong> to try fetching one.</p>
+            {% endif %}
+        </section>
+
+        <section class="history-section" aria-label="Quote History">
+            <div class="section-header">
+                <h2>Recent History</h2>
+                <span class="badge">Last {{ history|length }} of 10 max</span>
+            </div>
+
+            {% if history %}
+            <div class="table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Quote</th>
+                            <th>Author</th>
+                            <th>Fetched At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in history %}
+                        <tr>
+                            <td class="col-index">{{ loop.index }}</td>
+                            <td class="col-text">&ldquo;{{ item.text }}&rdquo;</td>
+                            <td class="col-author">{{ item.author }}</td>
+                            <td class="col-time">{{ item.fetched_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-history">Your saved quote history is empty.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
